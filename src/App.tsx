@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
-import { AppShell } from "../src/components/ui/AppShell"
-import { DashboardView } from "../src/components/dashboard/DashboardView"
-import { PlaygroundView } from "../src/components/playground/PlaygroundView"
+import { AppShell } from "../src/components/ui/AppShell";
+import { DashboardView } from "../src/components/dashboard/DashboardView";
+import { PlaygroundView } from "../src/components/playground/PlaygroundView";
+import { RevenueService } from "./components/services/RevenueService/RevenueService";
+import { useRevenueController } from "./components/hooks/RevenueHook/useRevenueController";
 
 type TabKey = "dashboard" | "playground";
 
@@ -20,6 +22,16 @@ export default function App() {
     };
   }, []);
 
+  const revenueService = useMemo(() => new RevenueService(), []);
+  const { 
+    totalRevenue, 
+    revenueTrend, 
+    isLoading, 
+    error, 
+    getTotalRevenue,
+    getRevenueTrend 
+  } = useRevenueController(revenueService);
+
   return (
     <AppShell
       activeTab={activeTab}
@@ -29,7 +41,14 @@ export default function App() {
       context={context}
     >
       {activeTab === "dashboard" ? (
-        <DashboardView />
+        <DashboardView 
+          totalRevenue={totalRevenue} 
+          revenueTrend={revenueTrend}
+          isLoading={isLoading} 
+          error={error} 
+          getTotalRevenue={getTotalRevenue}
+          getRevenueTrend={getRevenueTrend}
+        />
       ) : (
         <PlaygroundView context={context} />
       )}
